@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flocci Draw - Fast Infinite Canvas for Diagrams and Live Sketching</title>
+  <meta name="description" content="Flocci Draw is a fast, local-first infinite canvas for architecture diagrams, wireframes, and live multiplayer collaboration. Start free with zero login at draw.flocci.in.">
+  <link rel="canonical" href="https://heyafsar.github.io/flocci-draw/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Flocci Draw - Fast Infinite Canvas for Diagrams and Live Sketching">
+  <meta property="og:description" content="Sketch locally with zero login, autosave scenes to the cloud every 900ms, and share rotating links for real-time multiplayer cursors.">
+  <meta property="og:url" content="https://heyafsar.github.io/flocci-draw/">
+  <meta property="og:image" content="https://heyafsar.github.io/flocci-draw/cover.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Flocci Draw - Fast Infinite Canvas for Diagrams and Live Sketching">
+  <meta name="twitter:description" content="Zero-login local-first whiteboard with 900ms cloud autosave and live multiplayer collaboration.">
+  <meta name="twitter:image" content="https://heyafsar.github.io/flocci-draw/cover.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Flocci Draw",
+        "url": "https://draw.flocci.in",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Web",
+        "description": "Fast, local-first infinite canvas for technical diagrams, wireframes, 900ms cloud autosave, and live multiplayer collaboration.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Free local drawing and cloud autosave. 5 Flocci credits per new cloud scene (1,000-credit founder gift + 500 free monthly credits)."
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Flocci Technologies",
+          "url": "https://flocci.in"
+        }
+      },
+      {
+        "@type": "Organization",
+        "name": "Flocci Technologies",
+        "url": "https://flocci.in",
+        "sameAs": [
+          "https://draw.flocci.in",
+          "https://account.flocci.in"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do I need an account to use Flocci Draw?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. You can open draw.flocci.in and start drawing immediately with automatic local browser persistence. Signing in with a Flocci account unlocks 900ms cloud autosave and live multiplayer collaboration."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does pricing work in Flocci Draw?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Local drawing, editing, cloud autosave, and exporting are free. Creating a new cloud scene costs 5 Flocci credits from your shared wallet, which starts with a 1,000-credit founder gift and 500 free credits every month."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Flocci Draw sync with Flocci Workspaces?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The standalone app at draw.flocci.in and the embedded Draw panel inside Flocci Workspaces connect to the exact same live room so edits sync in real time."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-alt: #f3f1eb;
+      --ink: #141414;
+      --muted: #525252;
+      --border: #e5e2dc;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --good: #15803d;
+      --bad: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(250, 249, 246, 0.92);
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; color: var(--ink); }
+    .nav-links { display: flex; gap: 16px; font-size: 0.92rem; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .btn-primary:hover { text-decoration: none; opacity: 0.92; }
+    .hero { padding: 48px 0 32px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.02em; }
+    .lead { font-size: 1.12rem; color: var(--muted); max-width: 720px; margin: 0 0 24px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+    .hero-img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: block;
+    }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.6rem; margin: 0 0 16px; letter-spacing: -0.015em; }
+    h3 { font-size: 1.15rem; margin: 0 0 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-pain { border-left: 4px solid var(--bad); }
+    .card-relief { border-left: 4px solid var(--good); }
+    ul { padding-left: 20px; margin: 8px 0 0; }
+    li { margin-bottom: 6px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 0.94rem;
+    }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="https://draw.flocci.in">Flocci Draw</a>
+      <nav class="nav-links">
+        <a href="#storyboard">Storyboard</a>
+        <a href="#features">Features</a>
+        <a href="#ecosystem">Ecosystem</a>
+        <a href="#compare">Compare</a>
+        <a href="https://account.flocci.in/plans">Free Plans</a>
+        <a class="btn btn-primary" href="https://draw.flocci.in">Open Draw</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <span class="badge">Part of Flocci Technologies</span>
+      <h1>Fast infinite canvas for diagrams and live sketching.</h1>
+      <p class="lead">
+        Sketch architecture diagrams, wireframes, and system flows in seconds with zero login required.
+        Sign in with your Flocci account for 900ms cloud autosave, rotating share links, and live multiplayer cursors synced with Flocci Workspaces.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://draw.flocci.in">Launch Flocci Draw</a>
+        <a class="btn" href="https://account.flocci.in/plans">Free Credits &amp; Plans</a>
+        <a class="btn" href="https://flocci.in">Explore Flocci Suite</a>
+      </div>
+      <img class="hero-img" src="cover.png" alt="Flocci Draw infinite canvas cover">
+    </div>
+
+    <section id="storyboard">
+      <h2>A Day Inside Flocci Draw</h2>
+      <div class="grid-2">
+        <div class="card card-pain">
+          <h3>Before: Whiteboard Friction</h3>
+          <p>
+            You need to map out an API flow during a morning call. Traditional tools hit you with SSO redirects, workspace setup wizards, template popups, and sluggish sidebars. Barebones sketchpads load fast, but leave you stuck exporting static PNGs that go stale five minutes later.
+          </p>
+        </div>
+        <div class="card card-relief">
+          <h3>After: Instant Canvas, Live Sync</h3>
+          <p>
+            Open <strong>draw.flocci.in</strong> and sketch immediately with zero login. Sign in once to import local scenes into your cloud workspace with 900ms autosave, share rotating read-only or edit links with live cursors, and keep the exact same room synced inside Flocci Workspaces.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>Customer-Facing Functional Guide</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Zero-Login Local Drawing</h3>
+          <p>Start sketching immediately in the browser. Active scenes persist locally so you never lose work, and auto-import when you sign in.</p>
+        </div>
+        <div class="card">
+          <h3>900ms Cloud Autosave</h3>
+          <p>Every change syncs to your 1:1 personal cloud workspace with a live status indicator (Local, Saving, Saved) and an in-canvas scene switcher.</p>
+        </div>
+        <div class="card">
+          <h3>Live Multiplayer Rooms</h3>
+          <p>See live cursors, presence avatars, and instant element reconciliation. Share rotating links with server-enforced read-only viewer mode.</p>
+        </div>
+        <div class="card">
+          <h3>Workspaces Room Sync</h3>
+          <p>The standalone app at draw.flocci.in and the Draw panel inside Flocci Workspaces join the exact same live room automatically.</p>
+        </div>
+        <div class="card">
+          <h3>Clean Diagramming Tools</h3>
+          <p>Hand-drawn shapes, connectors, text, image embeds, PNG/SVG export, and warm-paper light or electric dark themes without toolbar bloat.</p>
+        </div>
+        <div class="card">
+          <h3>Simple Credit Metering</h3>
+          <p>Local drawing and cloud autosave are free. New cloud scenes cost 5 Flocci credits (1,000-credit founder gift + 500 free monthly credits).</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecosystem">
+      <h2>Flocci Ecosystem, Graph &amp; Intelligence</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Sibling Products</h3>
+          <ul>
+            <li><a href="https://workspaces.flocci.in">Flocci Workspaces</a>: Unified team workspace with live Draw panel sync.</li>
+            <li><a href="https://infinity.flocci.in">Flocci Infinity</a>: Structured team whiteboarding (Mural alternative).</li>
+            <li><a href="https://projects.flocci.in">Flocci Projects</a>: Issue tracking and sprints (Jira alternative).</li>
+            <li><a href="https://library.flocci.in">Flocci Library</a>: Team docs and wikis (Notion &amp; Confluence alternative).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Flocci Graph, Intelligence &amp; Account</h3>
+          <p>
+            <strong>Flocci Identity:</strong> One sign-in across every Flocci app and a shared credit wallet at <a href="https://account.flocci.in/plans">account.flocci.in/plans</a>.
+          </p>
+          <p>
+            <strong>Privacy-First Canvas:</strong> Flocci Draw keeps your scenes private to your workspace without emitting drawing contents into the Flocci Graph, and avoids intrusive AI clutter on the canvas.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <h2>How Flocci Draw Compares</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Flocci Draw</th>
+            <th>Excalidraw</th>
+            <th>Lucidchart</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Zero-login local drawing</td>
+            <td>Yes, instant browser persistence</td>
+            <td>Yes</td>
+            <td>No, account required</td>
+          </tr>
+          <tr>
+            <td>Cloud autosave (900ms)</td>
+            <td>Included with free Flocci account</td>
+            <td>Paid Plus plan</td>
+            <td>Included (account required)</td>
+          </tr>
+          <tr>
+            <td>Live multiplayer &amp; rotating links</td>
+            <td>Built in, server-enforced viewer mode</td>
+            <td>Live rooms; workspace features paid</td>
+            <td>Paid tiers for full collab</td>
+          </tr>
+          <tr>
+            <td>Pricing</td>
+            <td>Free local + 500 free monthly credits</td>
+            <td>$7+ per user/mo for cloud</td>
+            <td>3-doc limit free / $9+ per user/mo</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="showcase">
+      <h2>Product Showcase</h2>
+      <img class="hero-img" src="hero.png" alt="Flocci Draw application showcase">
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div>Powered by <strong>Flocci Technologies</strong> &middot; &copy; 2026 Flocci Technologies</div>
+      <div>
+        <a href="https://draw.flocci.in">App</a> &middot;
+        <a href="https://flocci.in">Flocci Suite</a> &middot;
+        <a href="https://account.flocci.in/plans">Plans</a> &middot;
+        <a href="llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

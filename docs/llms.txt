@@ -1,0 +1,24 @@
+# Flocci Draw
+
+> Fast infinite canvas for architecture diagrams, wireframes, and live sketching.
+
+- Live App: https://draw.flocci.in
+- Documentation: https://heyafsar.github.io/flocci-draw/
+- Ecosystem: https://flocci.in
+- Plans & Credits: https://account.flocci.in/plans
+
+## Overview
+Flocci Draw is a lightweight, local-first browser whiteboard built for developers, designers, and teams. Users can sketch immediately with zero login, then sign in with their unified Flocci account to import local scenes, enable 900ms debounced cloud autosave, and collaborate in real time with live cursors and rotating share links.
+
+## Key Capabilities
+- Zero-login local-first drawing with browser persistence
+- 900ms debounced cloud autosave and in-canvas scene switcher
+- Real-time multiplayer cursors, presence roster, and rotating share links
+- Server-enforced read-only viewer permissions
+- Live room sync between standalone draw.flocci.in and Flocci Workspaces
+- Warm-paper light mode and electric dark mode, PNG/SVG export
+
+## Pricing
+- Local drawing, editing, cloud autosave, and exports are free.
+- Creating a new cloud scene costs 5 Flocci credits.
+- Every Flocci account starts free with a 1,000-credit founder gift and 500 free monthly credits.
